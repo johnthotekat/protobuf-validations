@@ -1,0 +1,9 @@
+service_name: user-service
+port: "not-a-number"  # This should be an integer
+environment: production
+features:
+  - authentication
+database:
+  host: db.example.com
+  port: 5432
+  name: users_db

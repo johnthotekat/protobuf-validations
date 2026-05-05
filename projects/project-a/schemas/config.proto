@@ -1,0 +1,17 @@
+syntax = "proto3";
+
+package projecta;
+
+message Config {
+  string service_name = 1;
+  int32 port = 2;
+  string environment = 3;
+  repeated string features = 4;
+  DatabaseConfig database = 5;
+
+  message DatabaseConfig {
+    string host = 1;
+    int32 port = 2;
+    string name = 3;
+  }
+}

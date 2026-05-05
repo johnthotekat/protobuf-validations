@@ -1,0 +1,26 @@
+# Pre-commit hooks configuration
+# See https://pre-commit.com for more information
+
+repos:
+  # Config validation hook
+  - repo: local
+    hooks:
+      - id: validate-configs
+        name: Validate configs against protobuf schemas
+        entry: hooks/validate_config.py
+        language: python
+        files: '^projects/[^/]+/configs/.*\.(json|yaml|yml)$'
+        pass_filenames: true
+        additional_dependencies:
+          - protobuf>=4.25.0
+          - pyyaml>=6.0
+
+  # Standard pre-commit hooks (optional but recommended)
+  - repo: https://github.com/pre-commit/pre-commit-hooks
+    rev: v4.5.0
+    hooks:
+      - id: trailing-whitespace
+      - id: end-of-file-fixer
+      - id: check-yaml
+      - id: check-json
+      - id: check-added-large-files

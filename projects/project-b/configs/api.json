@@ -1,0 +1,10 @@
+{
+  "api_name": "payment-api",
+  "version": "v2.1.0",
+  "max_connections": 1000,
+  "enable_ssl": true,
+  "allowed_origins": [
+    "https://example.com",
+    "https://app.example.com"
+  ]
+}

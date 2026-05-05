@@ -1,0 +1,11 @@
+syntax = "proto3";
+
+package projectb;
+
+message Config {
+  string api_name = 1;
+  string version = 2;
+  int32 max_connections = 3;
+  bool enable_ssl = 4;
+  repeated string allowed_origins = 5;
+}

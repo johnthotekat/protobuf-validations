@@ -1,0 +1,7 @@
+{
+  "api_name": "payment-api",
+  "version": "v2.1.0",
+  "max_connections": "unlimited",  # Should be integer
+  "enable_ssl": "true",  # Should be boolean
+  "allowed_origins": "https://example.com"  # Should be array
+}

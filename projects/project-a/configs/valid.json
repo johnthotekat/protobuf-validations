@@ -1,0 +1,11 @@
+{
+  "service_name": "user-service",
+  "port": 8080,
+  "environment": "staging",
+  "features": ["authentication", "rate-limiting"],
+  "database": {
+    "host": "db.example.com",
+    "port": 5432,
+    "name": "users_db"
+  }
+}
