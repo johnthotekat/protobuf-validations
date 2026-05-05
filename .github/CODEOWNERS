@@ -1,0 +1,36 @@
+# CODEOWNERS File
+# Format: <file-pattern> <reviewer-list>
+# Docs: https://docs.github.com/en/repositories/managing-your-repositorys-settings-on-github/defining-the-codeowners-for-a-repository
+
+# Global reviewers for all projects
+# These people will review all changes in the projects/ directory
+* @tech-lead
+
+# Project-specific reviewers
+# Each project can have its own reviewers
+
+# Example: Auth service reviewers
+# projects/auth-service/* @auth-team @john-doe @jane-auth
+
+# Example: Payment service reviewers
+# projects/payment-service/* @payment-team @bob-payment
+
+# Example: User service reviewers
+# projects/user-service/* @user-team @alice-user
+
+# Documentation reviewers
+docs/* @docs-team @technical-writer
+
+# Configuration files
+*.config.yml @devops-team
+*.config.yaml @devops-team
+*.proto @api-team
+
+# Build and deployment files
+Dockerfile* @devops-team
+docker-compose*.yml @devops-team
+.github/workflows/* @devops-team
+
+# Emergency override (everyone can approve)
+# Note: Use this sparingly
+*.emergency.txt @everyone

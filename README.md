@@ -21,17 +21,28 @@ Automatically validate JSON and YAML configuration files against protobuf schema
 
 ## Features
 
+### Config Validation
 - **Convention-based discovery**: Automatically maps configs to schemas using directory structure
 - **Fast validation**: Uses protobuf descriptor pools for efficient validation
 - **Parallel processing**: Validates multiple files concurrently
 - **Clear error messages**: Detailed validation errors with line numbers
 - **Zero configuration**: Works out of the box with standard project layout
 
+### PR Automation
+- **Automatic labeling**: Labels PRs based on which projects are affected
+- **CODEOWNERS integration**: Works with GitHub's built-in reviewer assignment
+- **Zero config**: Labels new projects automatically, no configuration needed
+- **Efficient**: Fast detection with minimal API calls
+
 ## Documentation
 
+### Config Validation
 - 📖 [Why Protobuf Validation?](docs/WHY_PROTOBUF_VALIDATION.md) - Comprehensive guide on advantages and use cases
 - 🏗️ [Architecture](docs/ARCHITECTURE.md) - System design, data flow, and performance characteristics
 - 📋 [Quick Reference](docs/QUICK_REFERENCE.md) - Common tasks, schema examples, and troubleshooting
+
+### PR Automation
+- 🏷️ [PR Labeler](docs/PR_LABELER.md) - Automatic project-based labeling for pull requests
 
 ## Quick Start
 

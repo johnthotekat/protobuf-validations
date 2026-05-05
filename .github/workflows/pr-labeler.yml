@@ -1,0 +1,115 @@
+name: PR Labeler
+
+# Automatically label PRs based on which projects are affected
+# Uses convention-based detection: projects/<name>/ structure
+
+on:
+  pull_request:
+    types: [opened, synchronize, reopened]
+    branches:
+      - develop
+
+# Limit permissions to minimum required
+permissions:
+  contents: read
+  pull-requests: write
+
+jobs:
+  label-pr:
+    name: Label PR by Project
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+        with:
+          fetch-depth: 0  # Need full history for git diff
+
+      - name: Detect changed projects
+        id: detect
+        run: |
+          # Detect which projects have changed
+          PROJECTS=$(./scripts/detect-projects.sh "origin/${{ github.base_ref }}")
+
+          # Skip if no projects changed
+          if [ -z "$PROJECTS" ]; then
+            echo "No project files changed"
+            echo "projects=[]" >> $GITHUB_OUTPUT
+            exit 0
+          fi
+
+          # Output projects as JSON array
+          PROJECT_JSON=$(echo "$PROJECTS" | jq -R . | jq -s -c .)
+          echo "projects=${PROJECT_JSON}" >> $GITHUB_OUTPUT
+
+          # Also output as comma-separated for debugging
+          PROJECT_LIST=$(echo "$PROJECTS" | paste -sd ", ")
+          echo "Detected projects: ${PROJECT_LIST}"
+
+      - name: Add project labels
+        if: steps.detect.outputs.projects != '[]'
+        uses: actions/github-script@v7
+        with:
+          script: |
+            const projects = JSON.parse('${{ steps.detect.outputs.projects }}');
+
+            if (projects.length === 0) {
+              console.log('No projects to label');
+              return;
+            }
+
+            console.log(`Labeling PR for ${projects.length} project(s): ${projects.join(', ')}`);
+
+            // Label color and description
+            const labelColor = '0366d6';  // GitHub blue
+            const labelPrefix = 'project:';
+
+            // Ensure labels exist and add them to PR
+            for (const project of projects) {
+              const labelName = `${labelPrefix}${project}`;
+
+              // Create label if it doesn't exist
+              try {
+                await github.rest.issues.createLabel({
+                  owner: context.repo.owner,
+                  repo: context.repo.repo,
+                  name: labelName,
+                  color: labelColor,
+                  description: `Changes to ${project} project`
+                });
+                console.log(`Created label: ${labelName}`);
+              } catch (error) {
+                // Label already exists or other error - continue
+                if (error.status !== 422) {
+                  console.error(`Error creating label ${labelName}:`, error);
+                }
+              }
+
+              // Add label to PR
+              try {
+                await github.rest.issues.addLabels({
+                  owner: context.repo.owner,
+                  repo: context.repo.repo,
+                  issue_number: context.issue.number,
+                  labels: [labelName]
+                });
+                console.log(`Added label: ${labelName}`);
+              } catch (error) {
+                // Label already on PR - not an error
+                if (error.status !== 422) {
+                  console.error(`Error adding label ${labelName}:`, error);
+                }
+              }
+            }
+
+            console.log('✓ PR labeling complete');
+
+      - name: Summary
+        if: steps.detect.outputs.projects != '[]'
+        run: |
+          PROJECTS=$(echo '${{ steps.detect.outputs.projects }}' | jq -r '.[]')
+          echo "### 🏷️ Project Labels Added" >> $GITHUB_STEP_SUMMARY
+          echo "" >> $GITHUB_STEP_SUMMARY
+          for project in $PROJECTS; do
+            echo "- **project: $project**" >> $GITHUB_STEP_SUMMARY
+          done
