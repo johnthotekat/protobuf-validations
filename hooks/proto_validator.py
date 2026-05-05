@@ -67,6 +67,15 @@ class ProtoValidator:
 
             proto_content = proto_file.read_text()
 
+            # Extract package name from proto file
+            package_name = None
+            for line in proto_content.split('\n'):
+                line = line.strip()
+                if line.startswith('package '):
+                    # Extract package name (e.g., "package mypackage;")
+                    package_name = line.replace('package ', '').replace(';', '').strip()
+                    break
+
             # Compile proto to descriptor
             # Note: This requires protoc to be installed
             # Alternative: Use protoc subprocess to generate descriptor
@@ -104,13 +113,23 @@ class ProtoValidator:
                 # Add to descriptor pool
                 self.descriptor_pool.Add(descriptor_data)
 
-                # Get message descriptor
-                message_descriptor = self.descriptor_pool.FindMessageTypeByName(
-                    f"{proto_file.stem}.{message_type}"
-                )
+                # Get message descriptor - try multiple lookup strategies
+                message_descriptor = None
 
+                # Strategy 1: Try with package name (if found)
+                if package_name:
+                    message_descriptor = self.descriptor_pool.FindMessageTypeByName(
+                        f"{package_name}.{message_type}"
+                    )
+
+                # Strategy 2: Try with proto file stem
                 if not message_descriptor:
-                    # Try without package prefix
+                    message_descriptor = self.descriptor_pool.FindMessageTypeByName(
+                        f"{proto_file.stem}.{message_type}"
+                    )
+
+                # Strategy 3: Try with just message type (no prefix)
+                if not message_descriptor:
                     message_descriptor = self.descriptor_pool.FindMessageTypeByName(
                         message_type
                     )
@@ -118,7 +137,7 @@ class ProtoValidator:
                 if not message_descriptor:
                     raise ProtoValidationError(
                         schema_path,
-                        f"Message type '{message_type}' not found in schema",
+                        f"Message type '{message_type}' not found in schema (tried: {package_name + '.' if package_name else ''}{proto_file.stem}.{message_type}, {proto_file.stem}.{message_type}, {message_type})",
                     )
 
                 self._loaded_schemas[cache_key] = message_descriptor
